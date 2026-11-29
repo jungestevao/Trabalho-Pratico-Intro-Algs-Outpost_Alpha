@@ -62,6 +62,7 @@ METODOS_POR_FASE = {
     1: ("bpm", "temperatura", "peso"),
     2: ("bpm", "temperatura", "peso"),
     3: ("bpm", "temperatura", "peso"),
+    4: ("bpm", "temperatura", "peso"),
 }
 
 FILAS_POR_FASE = {
@@ -72,6 +73,27 @@ FILAS_POR_FASE = {
         "Clara Mendes",
         "Artur Kovic",
         "Laerte Xavier",
+    ],
+    2: [
+        "Sofia Costa",
+        "Davi Alencar",
+        "Beatriz Moura",
+        "Lucas Ferraz",
+        "Helena Novak",
+    ],
+    3: [
+        "Gabriel Torres",
+        "Valeria Klein",
+        "Renato Barros",
+        "Camila Duarte",
+        "Mateus Viana",
+    ],
+    4: [
+        "Igor Petrov",
+        "Livia Teixeira",
+        "Samuel Nogueira",
+        "Carolina Peixoto",
+        "Daniel Krauss",
     ],
 }
 
@@ -1318,7 +1340,7 @@ def _desenhar_fim_turno(tela, estado_fase, fontes, pos_mouse):
 
     rect_menu = pygame.Rect(LARGURA_TELA // 2 - 145, 452, 290, 50)
     _desenhar_botao_terminal(
-        tela, rect_menu, "VOLTAR AO MENU (ESPACO)", f_crt, rect_menu.collidepoint(pos_mouse)
+        tela, rect_menu, "PRÓXIMA FASE (ESPAÇO)", f_crt, rect_menu.collidepoint(pos_mouse)
     )
     return rect_menu
 
@@ -1428,6 +1450,30 @@ def _tocar_bip_monitor(som_monitor, dados):
         som_monitor.play(maxtime=550)
 
 
+TEMPO_ATE_PROXIMA_FASE_MS = 4000  # tempo na tela de fim de turno antes da próxima fase
+
+
+def _proxima_fase_ou_menu(dados):
+    """
+    Passa para a próxima fase; se a fase atual for a última, volta ao menu.
+
+    Parâmetros:
+        dados (dict): dicionário global do jogador.
+
+    Saída:
+        (dict): dados atualizados, já salvos em arquivo.
+    """
+    pygame.mixer.music.stop()
+    ultima_fase = max(FILAS_POR_FASE)
+    if dados.get("fase", 1) < ultima_fase:
+        dados["fase"] = dados.get("fase", 1) + 1
+        dados["tela"] = "jogo"
+    else:
+        dados["tela"] = "menu"
+    registrar_dados(dados, DADOS)
+    return dados
+
+
 def executar_fase_1(tela, clock, dados):
     """
     Executa o loop principal da Fase (inicio_turno, triagem, auditoria e fim_turno).
@@ -1447,6 +1493,7 @@ def executar_fase_1(tela, clock, dados):
     executar_musica(dados, SOM_FUNDO)
     som_monitor = pygame.mixer.Sound(SOM_MONITOR)
     musica_fim_tocando = False
+    inicio_fim_ms = None  # momento em que a tela de fim de turno apareceu
     controles = {"voltar": None, "voltar_monitor": None, "perguntas": [], "apps_monitor": {}, "menu": None}
 
     while True:
@@ -1458,6 +1505,11 @@ def executar_fase_1(tela, clock, dados):
             if estado_fase["estado_atual"] == "fim_turno" and not musica_fim_tocando:
                 executar_musica(dados, MUSICA_FIM_FASE)
                 musica_fim_tocando = True
+
+        if estado_fase["estado_atual"] == "fim_turno" and inicio_fim_ms is None:
+            inicio_fim_ms = tempo_atual_ms
+        if inicio_fim_ms is not None and tempo_atual_ms - inicio_fim_ms >= TEMPO_ATE_PROXIMA_FASE_MS:
+            return _proxima_fase_ou_menu(dados)
 
         for evento in pygame.event.get():
             if evento.type == pygame.QUIT:
@@ -1484,10 +1536,7 @@ def executar_fase_1(tela, clock, dados):
                             tempo_atual_ms - len(estado_fase["texto_monitor"]) * 30 - 100
                         )
                     elif estado_fase["estado_atual"] == "fim_turno":
-                        pygame.mixer.music.stop()
-                        dados["tela"] = "menu"
-                        registrar_dados(dados, DADOS)
-                        return dados
+                        return _proxima_fase_ou_menu(dados)
 
             elif evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
                 pos = evento.pos
@@ -1495,10 +1544,7 @@ def executar_fase_1(tela, clock, dados):
                 sub = estado_fase["subtela"]
 
                 if est == "fim_turno" and controles["menu"] and controles["menu"].collidepoint(pos):
-                    pygame.mixer.music.stop()
-                    dados["tela"] = "menu"
-                    registrar_dados(dados, DADOS)
-                    return dados
+                    return _proxima_fase_ou_menu(dados)
 
                 elif est == "triagem" and not estado_fase["botoes_travados"]:
                     if sub == "guarita":
@@ -1562,5 +1608,5 @@ def executar_fase(tela, clock, dados):
     Saída:
         None
     """
-    if dados["fase"] in (1, 2, 3):
+    if dados["fase"] in (1, 2, 3, 4):
         executar_fase_1(tela, clock, dados)
