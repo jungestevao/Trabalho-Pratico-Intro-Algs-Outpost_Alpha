@@ -129,8 +129,8 @@ def test_extrair_dados_cartao_visitante():
     assert cartao["peso"] == f"{laerte['Peso']} kg"
 
 
-def test_transicao_inicio_turno_para_triagem():
-    """Deve reiniciar contadores e iniciar triagem no indice 0 ao avancar inicio_turno."""
+def test_transicao_inicio_turno_preserva_contadores_acumulados():
+    """Deve preservar o placar acumulado ao iniciar o turno."""
     dados = _dados_padrao()
     dados["acertos"] = 3
     dados["erros"] = 2
@@ -140,9 +140,26 @@ def test_transicao_inicio_turno_para_triagem():
     avancar_inicio_turno(estado, dados)
     assert estado["estado_atual"] == "triagem"
     assert estado["indice_visitante"] == 0
-    assert dados["acertos"] == 0
-    assert dados["erros"] == 0
+    assert dados["acertos"] == 3
+    assert dados["erros"] == 2
     assert obter_visitante_atual(estado)["nome"] == "Marcos Silva"
+
+
+def test_pontuacao_acumula_entre_fases():
+    """Deve somar os resultados da nova fase aos contadores ja acumulados."""
+    dados = _dados_padrao()
+    visitante = montar_fila_fase(1)[0]
+
+    estado_fase_1 = iniciar_estado_fase_1(dados, fila=[visitante], fase=1)
+    avancar_inicio_turno(estado_fase_1, dados)
+    avaliar_decisao_visitante(estado_fase_1, dados, "aprovar")
+    assert (dados["acertos"], dados["erros"]) == (1, 0)
+
+    estado_fase_2 = iniciar_estado_fase_1(dados, fila=[visitante], fase=2)
+    avancar_inicio_turno(estado_fase_2, dados)
+    avaliar_decisao_visitante(estado_fase_2, dados, "incinerar")
+
+    assert (dados["acertos"], dados["erros"]) == (1, 1)
 
 
 def test_auditoria_quatro_combinacoes_pontuacao():

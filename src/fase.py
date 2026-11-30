@@ -992,8 +992,6 @@ def iniciar_estado_fase_1(dados, fila=None, fase=1, metodos_por_fase=None):
         fila = montar_fila_fase(fase=fase)
 
     dados["fase"] = fase
-    dados["acertos"] = 0
-    dados["erros"] = 0
 
     return {
         "fase": fase,
@@ -1018,7 +1016,7 @@ def iniciar_estado_fase_1(dados, fila=None, fase=1, metodos_por_fase=None):
 
 def avancar_inicio_turno(estado_fase, dados):
     """
-    Avança do estado 'inicio_turno' para 'triagem' zerando contadores e índice.
+    Avança do estado 'inicio_turno' para 'triagem', reiniciando o placar do turno.
 
     Parâmetros:
         estado_fase (dict): estado atual da fase.
@@ -1028,8 +1026,6 @@ def avancar_inicio_turno(estado_fase, dados):
         (dict): estado_fase atualizado.
     """
     if estado_fase["estado_atual"] == "inicio_turno":
-        dados["acertos"] = 0
-        dados["erros"] = 0
         estado_fase.update(
             {
                 "acertos_turno": 0,
