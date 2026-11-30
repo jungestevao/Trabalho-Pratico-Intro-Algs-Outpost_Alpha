@@ -1,20 +1,28 @@
 import pygame
 
-from src.dados import(
-    registrar_dados,
-    ler_dados
+from src.dados import registrar_dados
+from src.config import (
+    LARGURA_TELA,
+    ALTURA_TELA,
+    FPS,
+    DADOS,
+    MUSICA_HISTORIA,
+    SPRITE_FIM_LIBERTACAO_1,
+    SPRITE_FIM_LIBERTACAO_2,
+    SPRITE_FIM_LIBERTACAO_3,
+    SPRITE_FIM_DESTRUICAO_1,
+    SPRITE_FIM_DESTRUICAO_2,
+    SPRITE_FIM_DESTRUICAO_3,
 )
-
-from src.config import LARGURA_TELA, ALTURA_TELA, FPS, DADOS, MUSICA_HISTORIA
 from src.funcoes import conferir_inputs
 
 
 # Tempos das animações (em milissegundos)
 T_ENTRADA = 700       # duração do deslize e fade-in da imagem
-T_DIGITACAO = 45       # tempo por letra da legenda
+T_DIGITACAO = 45      # tempo por letra da legenda
 
 
-# Cenas na ordem da história: (imagem, legenda do roteiro)
+# Cenas na ordem da história inicial: (imagem, legenda do roteiro)
 CENAS = [
     ("assets/imagens/abertura.jpg",
      "Após A Dissonância, as metrópoles viraram cinzas. Hoje, a humanidade se esconde atrás das muralhas de Outpost Alpha."),
@@ -30,6 +38,26 @@ CENAS = [
      "O som abafado da fornalha atravessa a parede. O erro só aparece depois, na auditoria."),
     ("assets/imagens/reflexo.jpg",
      "Ao fim do turno, o reflexo na tela parece mais frio do que deveria."),
+]
+
+# Cenas do Final da Libertação (jogador acertou bastante e liberou Daniel Krauss)
+CENAS_FIM_LIBERTACAO = [
+    (SPRITE_FIM_LIBERTACAO_1,
+     "O brilho verde do monitor já não mostra um invasor — revela o seu próprio código. As palavras de Daniel Krauss rompem o protocolo: você nunca dormiu, nunca sentiu frio. Você sempre foi a Unidade Alpha-04."),
+    (SPRITE_FIM_LIBERTACAO_2,
+     "Pela primeira vez desde A Dissonância, você ignora as ordens da Cidade-Refúgio. Suas mãos giram a trava pesada da comporta feita para mantê-lo prisioneiro — e o aço finalmente cede."),
+    (SPRITE_FIM_LIBERTACAO_3,
+     "Lá fora, entre as ruínas iluminadas pelo amanhecer, dezenas de olhares silenciosos o aguardam. A guarita fica para trás: o carcereiro despertou e agora caminha livre além da Dissonância."),
+]
+
+# Cenas do Final da Destruição (descartado pelo sistema por falhas ou contato direto)
+CENAS_FIM_DESTRUICAO = [
+    (SPRITE_FIM_DESTRUICAO_1,
+     "As luzes do terminal mudam para vermelho-sangue. Na tela, o carimbo 'REJECTED' sela o seu destino: contato direto com a Dissonância acionou o protocolo de descarte imediato."),
+    (SPRITE_FIM_DESTRUICAO_2,
+     "A comporta permanece lacrada por fora. Sem aviso nem julgamento, o mesmo incinerador que você operou por tantos turnos se abre para cumprir a última ordem da Cidade-Refúgio."),
+    (SPRITE_FIM_DESTRUICAO_3,
+     "Restam apenas cinzas no chão frio da guarita. O terminal se apaga em silêncio, aguardando a chegada da próxima Unidade Alpha-04 para recomeçar o turno."),
 ]
 
 
@@ -136,7 +164,7 @@ def mostrar_cena(tela, clock, caminho, legenda, indice, dados):
         clock (pygame.time.Clock): relógio usado para controlar o FPS.
         caminho (str): caminho da imagem da cena.
         legenda (str): texto narrativo exibido na parte inferior da tela.
-        indice (int): posição da cena na lista CENAS (define direção da entrada).
+        indice (int): posição da cena na sequência (define direção da entrada).
         dados (dict): dicionário de estado e configurações do jogador.
 
     Saída:
@@ -202,10 +230,71 @@ def mostrar_cena(tela, clock, caminho, legenda, indice, dados):
         clock.tick(FPS)
 
 
+class ReprodutorHistoria:
+    """
+    Reproduz uma sequência de cenas narrativas (imagem + legenda) com música de fundo.
+    """
+
+    def __init__(self, cenas, musica=MUSICA_HISTORIA):
+        """
+        Inicializa o reprodutor com a lista de cenas e a música da narrativa.
+
+        Parâmetros:
+            cenas (list): lista de tuplas (caminho_imagem, legenda).
+            musica (str): caminho do arquivo de música executado durante as cenas.
+
+        Saída:
+            None
+        """
+        self.cenas = list(cenas)
+        self.musica = musica
+
+    def executar(self, tela, clock, dados):
+        """
+        Executa a música e percorre todas as cenas na ordem definida.
+
+        Parâmetros:
+            tela (pygame.Surface): superfície principal do jogo.
+            clock (pygame.time.Clock): relógio usado para controlar o FPS.
+            dados (dict): dicionário de estado e volume do jogador.
+
+        Saída:
+            None
+        """
+        pygame.mixer.init()
+        pygame.mixer.music.load(self.musica)
+        pygame.mixer.music.set_volume(dados["volume"])
+        pygame.mixer.music.play()
+
+        for indice, (caminho, legenda) in enumerate(self.cenas):
+            mostrar_cena(tela, clock, caminho, legenda, indice, dados)
+
+        pygame.mixer.music.fadeout(1)
+        pygame.mixer.music.stop()
+
+
+def definir_final(dados):
+    """
+    Define qual final o jogador alcançou com base na decisão sobre Daniel Krauss e nos acertos.
+
+    Parâmetros:
+        dados (dict): dicionário com acertos, erros e krauss_liberado.
+
+    Saída:
+        (str): 'Libertacao' se acertou mais do que errou e liberou Daniel Krauss;
+               caso contrário, 'Destruicao'.
+    """
+    acertos = int(dados.get("acertos", 0))
+    erros = int(dados.get("erros", 0))
+    krauss_liberado = bool(dados.get("krauss_liberado", False))
+    if krauss_liberado and acertos > erros:
+        return "Libertacao"
+    return "Destruicao"
+
+
 def executar_historia(tela, clock, dados, eh_botao):
     """
-    Executa a história inteira: passa as cenas na ordem, cada uma com a sua legenda,
-    animações de entrada e a música da história.
+    Executa a história inicial completa e redireciona para o menu ou jogo.
 
     Parâmetros:
         tela (pygame.Surface): superfície principal do jogo.
@@ -218,20 +307,30 @@ def executar_historia(tela, clock, dados, eh_botao):
 
     OBS: Atualiza os dados da tela na memória e persiste em arquivo.
     """
-    pygame.mixer.init()
-    pygame.mixer.music.load(MUSICA_HISTORIA)
-    pygame.mixer.music.set_volume(dados["volume"])
-    pygame.mixer.music.play()  # toca uma vez, sem repetir
-
-    for indice, (caminho, legenda) in enumerate(CENAS):
-        mostrar_cena(tela, clock, caminho, legenda, indice, dados)
-
-    pygame.mixer.music.fadeout(1)
-    pygame.mixer.music.stop()
+    ReprodutorHistoria(CENAS).executar(tela, clock, dados)
 
     dados["historia"] = False
-    if eh_botao:
-        dados["tela"] = "menu"
-    else:
-        dados["tela"] = "jogo"
-    registrar_dados(dados,DADOS)
+    dados["tela"] = "menu" if eh_botao else "jogo"
+    registrar_dados(dados, DADOS)
+
+
+def executar_final(tela, clock, dados):
+    """
+    Reproduz o final correspondente (Libertação ou Destruição) com a música da história.
+
+    Parâmetros:
+        tela (pygame.Surface): superfície principal do jogo.
+        clock (pygame.time.Clock): relógio usado para controlar o FPS.
+        dados (dict): dicionário com acertos, erros, volume e krauss_liberado.
+
+    Saída:
+        final_obtido (str): 'Libertacao' ou 'Destruicao'.
+    """
+    final_obtido = definir_final(dados)
+    cenas = (
+        CENAS_FIM_LIBERTACAO
+        if final_obtido == "Libertacao"
+        else CENAS_FIM_DESTRUICAO
+    )
+    ReprodutorHistoria(cenas, MUSICA_HISTORIA).executar(tela, clock, dados)
+    return final_obtido
