@@ -20,11 +20,20 @@ from src.config import (
     SPRITE_MONITOR_CRT_BASE,
 )
 from src.dados import (
+    formatar_tempo,
     iniciar_dados,
     iniciar_personagens,
     ler_dados,
+    ler_ranking,
     registrar_dados,
+    salvar_ranking,
 )
+from src.historia import (
+    CENAS_FIM_DESTRUICAO,
+    CENAS_FIM_LIBERTACAO,
+    definir_final,
+)
+from src.ranking import TelaCadastroRanking, TelaRanking
 from src.fase import (
     CaixaCorreio,
     ComputadorMonitor,
@@ -316,3 +325,56 @@ def test_ocultacao_total_acertos_erros_e_cartao(monkeypatch):
             )
             for linha in linhas:
                 assert campo["pos_x"] + fonte_c.size(linha)[0] <= campo["limite_direito"]
+
+
+def test_falas_krauss_e_definicao_finais():
+    """Deve carregar as 3 falas do Daniel Krauss com virgulas e definir o final correto."""
+    personagens = iniciar_personagens()
+    falas = [f.strip() for f in personagens["Daniel Krauss"]["falas"]]
+    assert len(falas) == 3
+    assert "Pare de olhar os sensores, Inspetor." in falas[0]
+    assert "Cidade Refúgio" in falas[1]
+    assert "Unidade Alpha-04" in falas[2]
+
+    for caminho, legenda in CENAS_FIM_LIBERTACAO + CENAS_FIM_DESTRUICAO:
+        assert os.path.exists(caminho)
+        assert len(legenda) > 20
+
+    assert definir_final({"acertos": 15, "erros": 6, "krauss_liberado": True}) == "Libertacao"
+    assert definir_final({"acertos": 15, "erros": 6, "krauss_liberado": False}) == "Destruicao"
+    assert definir_final({"acertos": 5, "erros": 16, "krauss_liberado": True}) == "Destruicao"
+
+    # Aprovar Daniel Krauss na fase 4 deve marcar krauss_liberado = True
+    fila_f4 = montar_fila_fase(4)
+    dados = _dados_padrao()
+    estado = iniciar_estado_fase_1(dados, fila=[fila_f4[-1]], fase=4)
+    avancar_inicio_turno(estado, dados)
+    avaliar_decisao_visitante(estado, dados, "aprovar", tempo_atual_ms=100)
+    assert dados["krauss_liberado"] is True
+
+
+def test_ranking_salvar_ordenar_e_renderizar(tmp_path, monkeypatch):
+    """Deve salvar, ordenar o ranking e renderizar as telas de cadastro e ranking."""
+    arq_ranking = str(tmp_path / "ranking_teste.txt")
+    salvar_ranking("Alice", 245, "Destruicao", 12, 9, arquivo=arq_ranking)
+    salvar_ranking("Bob, Jr", 180, "Libertacao", 18, 3, arquivo=arq_ranking)
+    salvar_ranking("", 200, "Libertacao", 18, 3, arquivo=arq_ranking)
+
+    lista = ler_ranking(arq_ranking)
+    assert len(lista) == 3
+    assert lista[0]["nome"] == "Bob Jr"
+    assert lista[0]["acertos"] == 18
+    assert lista[1]["nome"] == "Anonimo"
+    assert lista[2]["nome"] == "Alice"
+    assert formatar_tempo(245) == "04:05"
+
+    monkeypatch.setenv("SDL_VIDEODRIVER", "dummy")
+    monkeypatch.setenv("SDL_AUDIODRIVER", "dummy")
+    pygame.init()
+    tela = pygame.display.set_mode((LARGURA_TELA, ALTURA_TELA))
+
+    cadastro = TelaCadastroRanking("Libertacao", _dados_padrao())
+    cadastro._desenhar(tela, 1000)
+
+    tela_ranking = TelaRanking(lista)
+    tela_ranking._desenhar(tela)
