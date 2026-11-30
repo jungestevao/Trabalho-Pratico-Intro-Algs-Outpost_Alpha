@@ -88,8 +88,8 @@ def iniciar_personagens(dados_personagens = "data/dados_personagens.txt"):
             dic[nome] = {}
             for j in range(q_dados):
                 linha = dados.readline()
-                chave, resto = linha.strip().split(":")
-                dado = resto.split(",")
+                chave, resto = linha.strip().split(":", 1)
+                dado = resto.split("|") if "|" in resto else resto.split(",")
                 if len(dado) == 1:
                     try:
                         dado = ast.literal_eval(dado[0])

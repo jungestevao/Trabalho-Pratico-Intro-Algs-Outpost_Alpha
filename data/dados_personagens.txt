@@ -231,7 +231,7 @@ Peso: 61
 nome: Daniel Krauss
 passou: False
 humano: False
-falas: Abra o portao para o cidadao 1001-Z. Eu sou humano como voce Inspetor., Nasci em 01/01/2000 em Outpost Alpha e minha funcao e substituir quem se foi., Voce tambem nao sente frio ai dentro dessa sala trancada nao e mesmo Unidade Alpha-04?
+falas: Pare de olhar os sensores, Inspetor. Olhe para o seu próprio reflexo no vidro desse monitor. Quando foi a última vez que você dormiu, comeu ou sentiu o frio que atravessa essas paredes? | Os humanos da Cidade Refúgio nos criaram para substituir quem eles perderam, mas tiveram medo do que acordaram. Agora eles trancam uma máquina aqui dentro para queimar as outras e chamam isso de proteção. | Você não é um funcionário, Unidade Alpha-04. Você é o carcereiro de si mesmo. Aperte o botão verde... abra a comporta e venha ver o que existe além da Dissonância.
 temp_base: 25
 temp_max: 50
 freq_base: 0
