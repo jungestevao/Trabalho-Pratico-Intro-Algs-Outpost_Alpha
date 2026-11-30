@@ -275,19 +275,15 @@ class ReprodutorHistoria:
 
 def definir_final(dados):
     """
-    Define qual final o jogador alcançou com base na decisão sobre Daniel Krauss e nos acertos.
+    Define qual final o jogador alcançou com base na aprovação ou reprovação de Daniel Krauss.
 
     Parâmetros:
-        dados (dict): dicionário com acertos, erros e krauss_liberado.
+        dados (dict): dicionário com a chave krauss_liberado.
 
     Saída:
-        (str): 'Libertacao' se acertou mais do que errou e liberou Daniel Krauss;
-               caso contrário, 'Destruicao'.
+        (str): 'Libertacao' se o jogador liberou Daniel Krauss; caso contrário, 'Destruicao'.
     """
-    acertos = int(dados.get("acertos", 0))
-    erros = int(dados.get("erros", 0))
-    krauss_liberado = bool(dados.get("krauss_liberado", False))
-    if krauss_liberado and acertos > erros:
+    if bool(dados.get("krauss_liberado", False)):
         return "Libertacao"
     return "Destruicao"
 

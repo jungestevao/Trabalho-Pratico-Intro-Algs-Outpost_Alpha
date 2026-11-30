@@ -341,8 +341,9 @@ def test_falas_krauss_e_definicao_finais():
         assert len(legenda) > 20
 
     assert definir_final({"acertos": 15, "erros": 6, "krauss_liberado": True}) == "Libertacao"
+    assert definir_final({"acertos": 5, "erros": 16, "krauss_liberado": True}) == "Libertacao"
     assert definir_final({"acertos": 15, "erros": 6, "krauss_liberado": False}) == "Destruicao"
-    assert definir_final({"acertos": 5, "erros": 16, "krauss_liberado": True}) == "Destruicao"
+    assert definir_final({"acertos": 5, "erros": 16, "krauss_liberado": False}) == "Destruicao"
 
     # Aprovar Daniel Krauss na fase 4 deve marcar krauss_liberado = True
     fila_f4 = montar_fila_fase(4)
