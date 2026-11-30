@@ -13,6 +13,7 @@ PRETO = (0, 0, 0)
 CINZA = (212,212,212)
 
 DADOS = "data/dados_jogador.txt"
+RANKING = "data/ranking.txt"
 
 # Caminho das musicas
 MUSICA_MENU = "assets/sons/MainTheme.mp3"
@@ -32,6 +33,14 @@ SPRITE_LOGO_PUC = "assets/imagens/brasao-pucminas.png"
 SPRITE_LOGO_G3 = "assets/imagens/logo-grupo-3.png"
 SPRITE_FUNDO_MENU = "assets/imagens/imagem-fundo-menu.jpg"
 SPRITE_FUNDO_JOGO = "assets/imagens/fundo-jogo.jpg"
+
+# Cenas finais (libertacao e destruicao)
+SPRITE_FIM_LIBERTACAO_1 = "assets/imagens/cenas-fim-libertacao/cena-1.jpeg"
+SPRITE_FIM_LIBERTACAO_2 = "assets/imagens/cenas-fim-libertacao/cena-2.jpeg"
+SPRITE_FIM_LIBERTACAO_3 = "assets/imagens/cenas-fim-libertacao/cena-3.jpeg"
+SPRITE_FIM_DESTRUICAO_1 = "assets/imagens/cenas-fim-destruicao/cena-1.jpeg"
+SPRITE_FIM_DESTRUICAO_2 = "assets/imagens/cenas-fim-destruicao/cena-2.jpeg"
+SPRITE_FIM_DESTRUICAO_3 = "assets/imagens/cenas-fim-destruicao/cena-3.jpeg"
 
 # Caminhos dos sprites dos objetos do jogo
 SPRITES_OBJETOS = "assets/imagens/objetos_jogo/sprits"
