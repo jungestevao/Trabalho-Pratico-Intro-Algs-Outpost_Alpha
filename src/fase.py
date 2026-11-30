@@ -208,29 +208,6 @@ class ObjetoInterativo:
         self.image = self.img_normal
         self.rect = pygame.Rect(rect)
 
-    @classmethod
-    def de_arquivos(cls, nome, caminho_normal, caminho_hover, rect):
-        """
-        Carrega e escala os sprites normal e hover diretamente dos caminhos de arquivo.
-
-        Parâmetros:
-            nome (str): identificador do objeto.
-            caminho_normal (str): caminho da imagem normal.
-            caminho_hover (str): caminho da imagem hover.
-            rect (tuple | pygame.Rect): posição e dimensões alvo.
-
-        Saída:
-            (ObjetoInterativo): instância pronta para uso.
-        """
-        r = pygame.Rect(rect)
-        img_n = pygame.transform.smoothscale(
-            pygame.image.load(caminho_normal).convert_alpha(), r.size
-        )
-        img_h = pygame.transform.smoothscale(
-            pygame.image.load(caminho_hover).convert_alpha(), r.size
-        )
-        return cls(nome, img_n, img_h, r)
-
     def em_hover(self, pos_mouse):
         """
         Verifica se o cursor do mouse está sobre o objeto.
@@ -272,6 +249,29 @@ class ObjetoInterativo:
         return False
 
 
+def criar_objeto_interativo_de_arquivos(nome, caminho_normal, caminho_hover, rect):
+    """
+    Carrega os sprites normal e hover e cria um objeto interativo.
+
+    Parâmetros:
+        nome (str): identificador do objeto.
+        caminho_normal (str): caminho da imagem normal.
+        caminho_hover (str): caminho da imagem hover.
+        rect (tuple | pygame.Rect): posição e dimensões alvo.
+
+    Saída:
+        (ObjetoInterativo): instância pronta para uso.
+    """
+    r = pygame.Rect(rect)
+    img_n = pygame.transform.smoothscale(
+        pygame.image.load(caminho_normal).convert_alpha(), r.size
+    )
+    img_h = pygame.transform.smoothscale(
+        pygame.image.load(caminho_hover).convert_alpha(), r.size
+    )
+    return ObjetoInterativo(nome, img_n, img_h, r)
+
+
 class CaixaCorreio(ObjetoInterativo):
     """
     Objeto da Caixa de Correio e seu pop-up de Cartão de Identidade.
@@ -287,7 +287,7 @@ class CaixaCorreio(ObjetoInterativo):
         Saída:
             None
         """
-        base = ObjetoInterativo.de_arquivos(
+        base = criar_objeto_interativo_de_arquivos(
             "caixa_correio",
             SPRITE_CAIXA_CORREIO_DESATIVADA,
             SPRITE_CAIXA_CORREIO_ATIVA,
@@ -402,7 +402,7 @@ class Microfone(ObjetoInterativo):
         Saída:
             None
         """
-        base = ObjetoInterativo.de_arquivos(
+        base = criar_objeto_interativo_de_arquivos(
             "microfone",
             SPRITE_MICROFONE,
             SPRITE_MICROFONE_SELECIONADO,
@@ -517,7 +517,7 @@ class ComputadorMonitor(ObjetoInterativo):
         Saída:
             None
         """
-        base_obj = ObjetoInterativo.de_arquivos(
+        base_obj = criar_objeto_interativo_de_arquivos(
             "computador",
             SPRITE_COMPUTADOR,
             SPRITE_COMPUTADOR_SELECIONADO,
@@ -541,16 +541,16 @@ class ComputadorMonitor(ObjetoInterativo):
             ),
         }
         self.botoes_apps = {
-            "bpm": ObjetoInterativo.de_arquivos(
+            "bpm": criar_objeto_interativo_de_arquivos(
                 "bpm", SPRITE_ICONE_BPM_NORMAL, SPRITE_ICONE_BPM_HOVER, RECTS_ICONES_MONITOR["bpm"]
             ),
-            "temperatura": ObjetoInterativo.de_arquivos(
+            "temperatura": criar_objeto_interativo_de_arquivos(
                 "temperatura",
                 SPRITE_ICONE_TEMP_NORMAL,
                 SPRITE_ICONE_TEMP_HOVER,
                 RECTS_ICONES_MONITOR["temperatura"],
             ),
-            "peso": ObjetoInterativo.de_arquivos(
+            "peso": criar_objeto_interativo_de_arquivos(
                 "peso",
                 SPRITE_ICONE_PESO_NORMAL,
                 SPRITE_ICONE_PESO_HOVER,
@@ -683,7 +683,7 @@ class PainelBotoes(ObjetoInterativo):
         Saída:
             None
         """
-        base = ObjetoInterativo.de_arquivos(
+        base = criar_objeto_interativo_de_arquivos(
             "botao", SPRITE_BOTAO, SPRITE_BOTAO_SELECIONADO, POSICOES_GUARITA["botao"]
         )
         super().__init__("botao", base.img_normal, base.img_hover, base.rect)
