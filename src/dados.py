@@ -1,5 +1,5 @@
 import ast
-from src.config import DADOS
+from src.config import DADOS, RANKING
 
 def iniciar_dados(arquivo = DADOS):
     """
@@ -12,7 +12,16 @@ def iniciar_dados(arquivo = DADOS):
         None
     """
     dic = {}
-    formato_dados = ["tela","abertura","fase", 1,"erros", 0,"acertos",0,"historia",True,"volume",0.8]
+    formato_dados = [
+        "tela", "abertura",
+        "fase", 1,
+        "erros", 0,
+        "acertos", 0,
+        "historia", True,
+        "volume", 0.8,
+        "tempo_jogado", 0,
+        "krauss_liberado", False,
+    ]
 
     try:
         with open(arquivo,"r",encoding="utf-8"):
@@ -43,7 +52,9 @@ def ler_dados(arquivo):
                 dic[chave] = ast.literal_eval(dado)
             except (ValueError, SyntaxError):
                 dic[chave] = dado
-                
+
+    dic.setdefault("tempo_jogado", 0)
+    dic.setdefault("krauss_liberado", False)
 
     return dic
 
@@ -101,6 +112,79 @@ def iniciar_personagens(dados_personagens = "data/dados_personagens.txt"):
                     dic[nome][chave] = dado
             dados.readline()
     return dic
+
+
+def formatar_tempo(segundos):
+    """
+    Converte uma duração em segundos para o formato MM:SS.
+
+    Parâmetros:
+        segundos (int | float): tempo total jogado em segundos.
+
+    Saída:
+        (str): texto formatado em minutos e segundos (ex: '04:35').
+    """
+    total = max(0, int(segundos))
+    minutos = total // 60
+    resto = total % 60
+    return f"{minutos:02d}:{resto:02d}"
+
+
+def salvar_ranking(nome, tempo_segundos, final, acertos, erros, arquivo=RANKING):
+    """
+    Registra o resultado de uma partida concluída no arquivo de ranking.
+
+    Parâmetros:
+        nome (str): nome digitado pelo jogador.
+        tempo_segundos (int | float): tempo total da campanha em segundos.
+        final (str): nome do final obtido ('Libertacao' ou 'Destruicao').
+        acertos (int): quantidade total de acertos.
+        erros (int): quantidade total de erros.
+        arquivo (str): caminho do arquivo de ranking.
+
+    Saída:
+        None
+
+    OBS: Remove vírgulas do nome para manter o formato simples separado por vírgula.
+    """
+    nome_limpo = str(nome).replace(",", "").strip() or "Anonimo"
+    tempo_int = max(0, int(tempo_segundos))
+    with open(arquivo, "a", encoding="utf-8") as arq:
+        arq.write(f"{nome_limpo},{tempo_int},{final},{int(acertos)},{int(erros)}\n")
+
+
+def ler_ranking(arquivo=RANKING):
+    """
+    Lê os registros salvos no arquivo de ranking e ordena pelos melhores desempenhos.
+
+    Parâmetros:
+        arquivo (str): caminho do arquivo de ranking.
+
+    Saída:
+        ranking (list): lista de dicionários ordenados por mais acertos, menos erros e menor tempo.
+    """
+    ranking = []
+    try:
+        with open(arquivo, "r", encoding="utf-8") as arq:
+            for linha in arq:
+                partes = linha.strip().split(",")
+                if len(partes) != 5:
+                    continue
+                ranking.append(
+                    {
+                        "nome": partes[0].strip(),
+                        "tempo": int(partes[1]),
+                        "final": partes[2].strip(),
+                        "acertos": int(partes[3]),
+                        "erros": int(partes[4]),
+                    }
+                )
+    except FileNotFoundError:
+        return []
+
+    ranking.sort(key=lambda item: (-item["acertos"], item["erros"], item["tempo"]))
+    return ranking
+
 
 if __name__ == "__main__":
     print(iniciar_personagens())
