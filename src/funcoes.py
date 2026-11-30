@@ -395,15 +395,16 @@ def executar_menu_config(tela,clock,dados):
     # Configs botões
     btn_normal,btn_hover,fonte = configurar_sprite_botao()
 
-    btn_historia = Botao(btn_normal, btn_hover, "HISTORIA", fonte, (centro,300))
-    btn_sair = Botao(btn_normal, btn_hover, "MENU", fonte, (centro,400))
+    btn_historia = Botao(btn_normal, btn_hover, "HISTORIA", fonte, (centro,260))
+    btn_ranking = Botao(btn_normal, btn_hover, "RANKING", fonte, (centro,350))
+    btn_sair = Botao(btn_normal, btn_hover, "MENU", fonte, (centro,440))
     while True:
         btn_volume = Botao(
             btn_normal,
             btn_hover,
             f"{int(dados['volume'] * 100)}",
             fonte,
-            (centro, 200)
+            (centro, 170)
         )
         _, evento = conferir_inputs(dados)
         tela.blit(imagem_fundo,(0,0))
@@ -426,9 +427,14 @@ def executar_menu_config(tela,clock,dados):
                 dados["tela"] = "historia-btn"
                 registrar_dados(dados,DADOS)
                 return
+            elif btn_ranking.foi_clicado(eventos):
+                dados["tela"] = "ranking"
+                registrar_dados(dados,DADOS)
+                return
 
         btn_volume.desenhar(tela)
         btn_historia.desenhar(tela)
+        btn_ranking.desenhar(tela)
         btn_sair.desenhar(tela)
 
         atualizar_flocos(tela,flocos)

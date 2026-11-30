@@ -18,7 +18,12 @@ from src.funcoes import (
     executar_fases
 )
 from src.historia import (
-    executar_historia
+    executar_historia,
+    executar_final
+)
+from src.ranking import (
+    executar_ranking,
+    executar_cadastro_ranking
 )
 from src.dados import(
     iniciar_dados,
@@ -70,3 +75,8 @@ def executar_jogo():
             executar_historia(tela,clock,estado_memoria, True)
         elif estado_memoria["tela"] == "jogo":
             executar_fase(tela,clock,estado_memoria)
+        elif estado_memoria["tela"] == "final":
+            final_obtido = executar_final(tela,clock,estado_memoria)
+            executar_cadastro_ranking(tela,clock,estado_memoria,final_obtido)
+        elif estado_memoria["tela"] == "ranking":
+            executar_ranking(tela,clock,estado_memoria)
